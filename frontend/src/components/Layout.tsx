@@ -6,6 +6,7 @@ import type { Flash } from './ui'
 import { AppContext, ROLES } from '../app-context'
 import type { Role, AppState } from '../app-context'
 import Logo from './Logo'
+import { useSession } from './Login'
 
 const NAV: { section: string; roles: Role[]; links: { to: string; text: string; end?: boolean }[] }[] = [
   { section: 'Sales', roles: ['sales', 'manager'], links: [
@@ -37,6 +38,7 @@ export default function Layout() {
   const [flashes, setFlashes] = useState<Flash[]>([])
   const [navOpen, setNavOpen] = useState(false) // only matters on narrow screens
   const navigate = useNavigate()
+  const { user, signOut } = useSession()
 
   const setRole = (r: Role) => { localStorage.setItem('role', r); setRoleState(r) }
   const flash = useCallback<AppState['flash']>((f) => {
@@ -85,6 +87,7 @@ export default function Layout() {
       <footer className="no-print mx-auto max-w-[var(--container)] px-[var(--gutter)] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-3 text-sm text-muted">
           <span>CS631, Fall 2026</span>
+          {user && <span>Signed in as {user}. <button type="button" className="link" onClick={signOut}>Sign out</button></span>}
         </div>
       </footer>
     </AppContext.Provider>

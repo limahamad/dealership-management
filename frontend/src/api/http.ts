@@ -22,6 +22,7 @@ async function send(method: Method, path: string, body?: unknown): Promise<{ dat
   const text = await res?.text()
   if (!res || !text) throw new ApiError(503, 'Can’t reach the backend. Check that it is running, then reload the page.')
   const json = JSON.parse(text, (k, v) => (DECIMALS.has(k) && typeof v === 'string' ? Number(v) : v))
+  if (json.error?.code === 'login_required') window.dispatchEvent(new Event('login-required')) // the login expired
   if (!res.ok) throw new ApiError(res.status, json.error?.message ?? `Request failed (${res.status})`)
   return json
 }

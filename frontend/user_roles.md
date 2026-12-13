@@ -3,7 +3,7 @@
 There are four kinds of users. Nobody logs in: you pick your job on the home page (or in the sidebar) and the
 menu changes to match. It only tidies the menu. It isn't security, so any page still opens from its link.
 
-The codes in brackets point to the full requirements in [requirements.md](requirements.md).
+The codes in brackets are our own requirement numbers.
 
 ## Sales
 

@@ -35,3 +35,17 @@ npm run dev
 ```
 
 Open the address it prints. The frontend reads `API_KEY` from `backend/.env` and adds it on the server side, so there is nothing else to set. Restart it after changing that file.
+
+## Login (optional)
+
+The app opens without a login by default. To ask for one, set both of these in `backend/.env` and restart the frontend:
+
+```
+DEALERSHIP_WEB_USERNAME=
+DEALERSHIP_WEB_PASSWORD=
+SECRET_KEY=
+```
+
+`SECRET_KEY` can be any long random text. It keeps people signed in when the frontend restarts. Leave the username and password empty to turn the login off.
+
+This is one shared account. The "Working as" menu still chooses the role, and it does not limit what someone can open.
