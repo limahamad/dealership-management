@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mysql-test/
+*.py[cod]
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key

@@ -1,0 +1,139 @@
+@base = http://127.0.0.1:5000
+@key =
+
+###
+GET {{base}}/health
+
+###
+GET {{base}}/api/records
+X-API-Key: {{key}}
+
+###
+POST {{base}}/api/customers
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"FirstName":"Nour","LastName":"Ali","Address":"Amman","Phone":"+962790123456","Email":"nour@example.com"}
+
+###
+GET {{base}}/api/customers?search=Nour&sort_by=LastName&order=asc&limit=20&offset=0
+X-API-Key: {{key}}
+
+###
+PUT {{base}}/api/customers/1
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"Address":"West Amman"}
+
+###
+POST {{base}}/api/vehicles/inventory
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"Color":"White","Mileage":100,"Interior":"Cloth","TypeID":1,"Cost":"15000.00"}
+
+###
+POST {{base}}/api/sales
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"VID":3,"Buyers":[1,2],"SaleDate":"2026-12-09","SoldPrice":"20000.00","LicensePlate":"10-30003","State":"Amman"}
+
+###
+POST {{base}}/api/ownership/transfer
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"VID":1,"Owners":[1,2],"StartDate":"2026-12-09"}
+
+###
+POST {{base}}/api/packages
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"PackageName":"Inspection plus oil","ServiceYear":1,"Tests":[{"TestID":1,"IsMandatory":true},{"TestID":3,"IsMandatory":false}],"Replacements":[{"ReplacementID":1,"LaborHours":"0.50","LaborRate":"40","IsMandatory":true}]}
+
+###
+GET {{base}}/api/packages/1/tasks
+X-API-Key: {{key}}
+
+###
+GET {{base}}/api/reports/slot-availability
+X-API-Key: {{key}}
+
+###
+POST {{base}}/api/appointments
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"CustomerID":1,"VID":1,"SlotID":2,"PackageID":1,"AdditionalTests":[2]}
+
+###
+POST {{base}}/api/appointments/3/check-in
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{}
+
+###
+POST {{base}}/api/services/3/start
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"ServiceNotes":"Brake noise reported"}
+
+###
+POST {{base}}/api/services/3/tests
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"TestID":1,"ActualLaborHours":"0.50","ActualLaborRate":"40","DiagnosticResults":"Failed","Notes":"Worn pads"}
+
+###
+POST {{base}}/api/services/3/tests
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"TestID":2,"ActualLaborHours":"0.25","ActualLaborRate":"40","DiagnosticResults":"Passed"}
+
+###
+POST {{base}}/api/services/3/replacements
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"ReplacementID":1,"ActualLaborHours":"0.50","ActualLaborRate":"40"}
+
+###
+POST {{base}}/api/services/3/replacements
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"ReplacementID":2,"ActualLaborHours":"1.00","ActualLaborRate":"40"}
+
+###
+GET {{base}}/api/services/3
+X-API-Key: {{key}}
+
+###
+POST {{base}}/api/services/3/complete
+X-API-Key: {{key}}
+Content-Type: application/json
+
+{"ServiceNotes":"Oil and brake pads replaced"}
+
+###
+GET {{base}}/api/reports/service-costs
+X-API-Key: {{key}}
+
+###
+GET {{base}}/api/reports/appointment-durations?date_from=2025-03-01&date_to=2025-03-31&sort_by=DurationMinutes&order=desc&limit=25
+X-API-Key: {{key}}
+
+###
+GET {{base}}/api/reports/customer-spending
+X-API-Key: {{key}}
+
+###
+GET {{base}}/api/records/MAKES?CustomerID=1
+X-API-Key: {{key}}
