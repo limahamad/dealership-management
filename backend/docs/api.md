@@ -79,20 +79,26 @@ The scoped relationship lists accept `search`, `sort_by`, `order`, `limit`, `off
 
 Registration creates a new VEHICLE and subtype; explicit IDs are allowed but must be unused. A sale captures DealerCost from inventory and does not accept a client-supplied acquisition cost. Buyers become owners. A sale below cost is permitted. Purchase/buyer history has no ordinary editing/deletion API. Full ownership periods and buybacks cannot be represented by this schema.
 
+To register an inventory car, send either an existing `TypeID` or a `VehicleType` object with the make (`Brand`), model, year, engine, and tire type. AutoCare reuses a matching type or creates it in the same transaction as the car.
+
 ```json
 {"Color":"White","Mileage":100,"Interior":"Cloth","TypeID":1,"Cost":"15000.00"}
+```
+
+```json
+{"Color":"White","Mileage":100,"Interior":"Cloth","Cost":"15000.00","VehicleType":{"Brand":"Honda","Model":"Civic","ModelYear":2026,"EngineType":"Hybrid","TireType":"215/50 R17"}}
 ```
 
 POST `/vehicles/customer-owned` instead uses LicensePlate, State, Owners and StartDate:
 
 ```json
-{"Color":"Blue","Mileage":2000,"Interior":"Leather","TypeID":1,"LicensePlate":"10-22222","State":"Amman","Owners":[1,2],"StartDate":"2026-12-09"}
+{"Color":"Blue","Mileage":2000,"Interior":"Leather","TypeID":1,"LicensePlate":"D04-MDL","State":"NJ","Owners":[1,2],"StartDate":"2026-12-09"}
 ```
 
 POST `/sales`:
 
 ```json
-{"VID":3,"Buyers":[1,2],"SaleDate":"2026-12-09","SoldPrice":"20000.00","LicensePlate":"10-30003","State":"Amman"}
+{"VID":3,"Buyers":[1,2],"SaleDate":"2026-12-09","SoldPrice":"20000.00","LicensePlate":"D03-MDL","State":"NJ"}
 ```
 
 Example response:
@@ -174,5 +180,11 @@ Completion requires a given service, at least one performed task, nonpending dia
 ## Compatibility and reports
 
 GET `/parts/{PartID}/compatible-vehicles` lists compatible VEHICLE_TYPE definitions. GET `/vehicle-types/{TypeID}/compatible-parts` lists compatible parts. POST `/part-compatibility` creates a PartID/TypeID pair; DELETE removes it only before consumption. POST `/failure-requirements` creates TestID/ReplacementID pairs before a test is performed.
+
+To create a replacement job with its parts and vehicle compatibility in one request, send `Parts` and `CompatibleTypeIDs` to `POST /replacements`. Each part lists its name, quantity, unit cost (`UnitPrice`), and customer price per unit (`PriceCharged`). The specified vehicle types apply to every part in the job.
+
+```json
+{"ReplacementName":"Cabin filter replacement","LaborTime":"0.50","LaborRate":"40.00","Parts":[{"PartName":"Cabin air filter","Quantity":1,"UnitPrice":"12.00","PriceCharged":"20.00"}],"CompatibleTypeIDs":[1]}
+```
 
 The [report mapping](reports.md) lists all 22 required outputs. Report names include customer-spending, sale-profits, dealership-profit, service-costs, appointment-durations, failed-tests, vehicle-counts, inventory, slot-availability and upcoming-appointments. All are GET `/reports/{name}`. The public GET `/health` checks MySQL availability and returns an operational status.

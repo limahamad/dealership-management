@@ -6,10 +6,10 @@ from conftest import authenticated_client, book, data
 
 def test_date_filters_sorting_and_pagination(client):
     first = client.get('/api/customers?sort_by=LastName&order=desc&limit=2')
-    assert [row['LastName'] for row in data(first)] == ['Nasser', 'Khalil']
+    assert [row['LastName'] for row in data(first)] == ['Wilson', 'Parker']
     assert first.json['pagination'] == {'limit': 2, 'offset': 0, 'has_more': True}
     last = client.get('/api/customers?sort_by=LastName&order=desc&limit=2&offset=2')
-    assert [row['LastName'] for row in data(last)] == ['Haddad']
+    assert [row['LastName'] for row in data(last)] == ['Bennett']
     assert last.json['pagination']['has_more'] is False
     sale = data(client.get('/api/sales?date_from=2025-01-10&date_to=2025-01-10'))
     assert [row['VID'] for row in sale] == [1]

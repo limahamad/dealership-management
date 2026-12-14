@@ -3,6 +3,41 @@ import pytest
 from conftest import data, book, start, perform_test, perform_replacement, complete
 
 
+def test_create_replacement_job_with_parts_and_compatibility(client):
+    job = data(client.post('/api/replacements', json={
+        'ReplacementName': 'Cabin filter change', 'LaborTime': '0.50', 'LaborRate': '40.00',
+        'CompatibleTypeIDs': [1, 2],
+        'Parts': [
+            {'PartName': 'Cabin filter', 'Quantity': 1, 'UnitPrice': '12.00', 'PriceCharged': '20.00'},
+            {'PartName': 'Clips', 'Quantity': 2, 'UnitPrice': '1.00', 'PriceCharged': '2.00'},
+        ],
+    }))
+    replacement_id = job['ReplacementID']
+    parts = data(client.get(f'/api/parts?ReplacementID={replacement_id}'))
+    assert [part['PartName'] for part in parts] == ['Cabin filter', 'Clips']
+    for part in parts:
+        fits = data(client.get(f"/api/parts/{part['PartID']}/compatible-vehicles"))
+        assert {vehicle['TypeID'] for vehicle in fits} == {1, 2}
+    aid = start(client, AdditionalReplacements=[replacement_id])
+    assert perform_replacement(client, aid, rid=replacement_id).status_code == 201
+    bill = data(client.get(f'/api/services/{aid}'))
+    assert bill['Costs']['PartsCost'] == '24.00'
+
+
+def test_invalid_replacement_part_rolls_back_the_catalog_entry(client, sql):
+    response = client.post('/api/replacements', json={
+        'ReplacementName': 'Invalid catalog bundle', 'LaborTime': '0.50', 'LaborRate': '40.00',
+        'CompatibleTypeIDs': [1],
+        'Parts': [
+            {'PartName': 'Temporary filter', 'Quantity': 1, 'UnitPrice': '12.00', 'PriceCharged': '20.00'},
+            {'PartName': 'Invalid clip', 'Quantity': 0, 'UnitPrice': '1.00', 'PriceCharged': '2.00'},
+        ],
+    })
+    assert response.status_code == 400
+    assert not sql('SELECT ReplacementID FROM PART_REPLACEMENT WHERE ReplacementName=%s', ('Invalid catalog bundle',))
+    assert not sql('SELECT PartID FROM PART WHERE PartName=%s', ('Temporary filter',))
+
+
 def test_complete_service_with_mandatory_tasks(client):
     aid = start(client)
     assert perform_test(client, aid).status_code == 201

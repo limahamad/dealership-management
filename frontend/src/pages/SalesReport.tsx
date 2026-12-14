@@ -1,7 +1,8 @@
 // Application 3: Sale statistics (T1, T2)
 import { useState } from 'react'
 import { api, qs } from '../api'
-import type { SalesReportRow } from '../api/types'
+import type { SalesReportData, SalesTotals } from '../api/types'
+import SalesCharts from '../components/SalesCharts'
 import { Breadcrumbs, PageHeader, Container, Header, FormField, Input, Button, Table, ColumnLayout, SpaceBetween, Alert, Stat, useApi } from '../components/ui'
 import { money, dollars, date, todayISO } from '../lib/format'
 
@@ -16,15 +17,16 @@ export default function SalesReport() {
   const [start, setStart] = useState('2023-01-01')
   const [end, setEnd] = useState(todayISO())
   const [range, setRange] = useState({ start: '2023-01-01', end: todayISO() })
+  const [metric, setMetric] = useState<keyof SalesTotals>('Profit')
   const [err, setErr] = useState<string | null>(null)
-  const report = useApi(() => api.get<SalesReportRow[]>(`/reports/sales${qs(range)}`), [range.start, range.end])
+  const report = useApi(() => api.get<SalesReportData>(`/reports/sales${qs({ ...range, include: 'trend' })}`), [range.start, range.end])
 
   const run = (s = start, e = end) => {
     if (!s || !e) return setErr('Enter both dates.')
     if (s > e) return setErr('The begin date must be on or before the end date.')
     setErr(null); setRange({ start: s, end: e })
   }
-  const rows = report.data ?? []
+  const rows = report.data?.rows ?? []
   const tot = rows.reduce((t, r) => ({ n: t.n + r.CarsSold, rev: t.rev + r.Revenue, p: t.p + r.Profit }), { n: 0, rev: 0, p: 0 })
   const max = Math.max(1, ...rows.map((r) => r.Profit))
 
@@ -57,6 +59,8 @@ export default function SalesReport() {
           <Stat label="Average profit per car" value={dollars(tot.n ? tot.p / tot.n : 0)} />
         </ColumnLayout>
       </Container>
+
+      {!report.loading && report.data && rows.length > 0 && <SalesCharts rows={rows} trend={report.data.trend} metric={metric} onMetricChange={setMetric} />}
 
       <Table
         header={<Header counter={rows.length}>By car type</Header>}

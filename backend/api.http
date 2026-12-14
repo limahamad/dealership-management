@@ -13,10 +13,10 @@ POST {{base}}/api/customers
 X-API-Key: {{key}}
 Content-Type: application/json
 
-{"FirstName":"Nour","LastName":"Ali","Address":"Amman","Phone":"+962790123456","Email":"nour@example.com"}
+{"FirstName":"Mia","LastName":"Reed","Address":"404 Demo Lane, Newark, NJ 07102","Phone":"973-555-0104","Email":"mia.reed@example.com"}
 
 ###
-GET {{base}}/api/customers?search=Nour&sort_by=LastName&order=asc&limit=20&offset=0
+GET {{base}}/api/customers?search=Mia&sort_by=LastName&order=asc&limit=20&offset=0
 X-API-Key: {{key}}
 
 ###
@@ -24,7 +24,7 @@ PUT {{base}}/api/customers/1
 X-API-Key: {{key}}
 Content-Type: application/json
 
-{"Address":"West Amman"}
+{"Address":"505 Demo Lane, Jersey City, NJ 07302"}
 
 ###
 POST {{base}}/api/vehicles/inventory
@@ -38,7 +38,7 @@ POST {{base}}/api/sales
 X-API-Key: {{key}}
 Content-Type: application/json
 
-{"VID":3,"Buyers":[1,2],"SaleDate":"2026-12-09","SoldPrice":"20000.00","LicensePlate":"10-30003","State":"Amman"}
+{"VID":3,"Buyers":[1,2],"SaleDate":"2026-12-09","SoldPrice":"20000.00","LicensePlate":"D03-MDL","State":"NJ"}
 
 ###
 POST {{base}}/api/ownership/transfer

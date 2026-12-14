@@ -2,14 +2,15 @@ import pytest
 
 from conftest import data
 
-PERSON = dict(FirstName='Nour', LastName='Ali', Address='Amman', Phone='+962790123456', Email='nour@example.com')
+PERSON = dict(FirstName='Mia', LastName='Reed', Address='404 Demo Lane, Newark, NJ 07102',
+              Phone='973-555-0104', Email='mia.reed@example.com')
 
 
 def test_customer_crud_search_and_relationships(client):
     created = data(client.post('/api/customers', json=PERSON))
     cid = created['CustomerID']
-    assert data(client.put(f'/api/customers/{cid}', json={'FirstName': 'Noura'}))['FirstName'] == 'Noura'
-    assert len(data(client.get('/api/customers?search=Noura'))) == 1
+    assert data(client.put(f'/api/customers/{cid}', json={'FirstName': 'Maya'}))['FirstName'] == 'Maya'
+    assert len(data(client.get('/api/customers?search=Maya'))) == 1
     assert len(data(client.get('/api/customers/1/vehicles'))) == 1
     assert len(data(client.get('/api/customers/1/purchases'))) == 1
     assert len(data(client.get('/api/customers/1/appointments'))) == 1

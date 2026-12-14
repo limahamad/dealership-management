@@ -3,7 +3,7 @@ from threading import Barrier
 
 from conftest import authenticated_client, data
 
-SALE = dict(VID=3, Buyers=[1,2], SaleDate='2025-06-01', SoldPrice='20000', LicensePlate='NEW-SALE', State='Amman')
+SALE = dict(VID=3, Buyers=[1,2], SaleDate='2025-06-01', SoldPrice='20000', LicensePlate='NEW-SALE', State='NJ')
 
 
 def test_sale_captures_cost_and_all_buyers(client, sql):

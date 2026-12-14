@@ -17,7 +17,7 @@ class Config:
     DB_USER = os.getenv('DB_USER', 'dealership_app')
     DB_PASSWORD = os.getenv('DB_PASSWORD', '')
     DB_POOL_SIZE = int(os.getenv('DB_POOL_SIZE', '5'))
-    BUSINESS_TIMEZONE = os.getenv('BUSINESS_TIMEZONE', 'Asia/Amman')
+    BUSINESS_TIMEZONE = os.getenv('BUSINESS_TIMEZONE', 'America/New_York')
     SLOT_CAPACITY = int(os.getenv('SLOT_CAPACITY', '0'))
     BOOKING_REQUIRES_OWNER = flag('BOOKING_REQUIRES_OWNER')
     ALLOW_HISTORICAL_BOOKINGS = flag('ALLOW_HISTORICAL_BOOKINGS')

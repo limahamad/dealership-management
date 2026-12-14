@@ -3570,7 +3570,7 @@
         }
       },
       "post": {
-        "operationId": "replacements_PART_REPLACEMENT_collection_post",
+        "operationId": "replacements_create_replacement_post",
         "tags": [
           "replacements"
         ],
@@ -3600,7 +3600,124 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PART_REPLACEMENT"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PART_REPLACEMENT"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "ReplacementID": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "ReplacementName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "LaborTime": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d+(\\.\\d{1,2})?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "multipleOf": 0.01
+                          }
+                        ],
+                        "description": "Exact decimal with at most two places; positive for EstimatedHours. Responses use strings."
+                      },
+                      "LaborRate": {
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d+(\\.\\d{1,2})?$"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "multipleOf": 0.01
+                          }
+                        ],
+                        "description": "Exact decimal with at most two places; positive for EstimatedHours. Responses use strings."
+                      },
+                      "Parts": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "PartName": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "Quantity": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "UnitPrice": {
+                              "oneOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d+(\\.\\d{1,2})?$"
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "multipleOf": 0.01
+                                }
+                              ],
+                              "description": "Exact decimal with at most two places; positive for EstimatedHours. Responses use strings."
+                            },
+                            "PriceCharged": {
+                              "oneOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d+(\\.\\d{1,2})?$"
+                                },
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "multipleOf": 0.01
+                                }
+                              ],
+                              "description": "Exact decimal with at most two places; positive for EstimatedHours. Responses use strings."
+                            }
+                          },
+                          "required": [
+                            "PartName",
+                            "Quantity",
+                            "UnitPrice",
+                            "PriceCharged"
+                          ]
+                        }
+                      },
+                      "CompatibleTypeIDs": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "uniqueItems": true,
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "ReplacementName",
+                      "LaborTime",
+                      "LaborRate",
+                      "Parts",
+                      "CompatibleTypeIDs"
+                    ],
+                    "description": "The selected vehicle types must fit all parts in the replacement job."
+                  }
+                ]
               }
             }
           }
@@ -7156,14 +7273,63 @@
                       }
                     ],
                     "description": "Exact decimal with at most two places; positive for EstimatedHours. Responses use strings."
+                  },
+                  "VehicleType": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "Brand": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "Model": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "ModelYear": {
+                        "type": "integer",
+                        "minimum": 1886,
+                        "maximum": 2100
+                      },
+                      "EngineType": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "TireType": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "Brand",
+                      "Model",
+                      "ModelYear",
+                      "EngineType",
+                      "TireType"
+                    ]
                   }
                 },
                 "required": [
                   "Color",
                   "Mileage",
                   "Interior",
-                  "TypeID",
                   "Cost"
+                ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "TypeID"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "VehicleType"
+                    ]
+                  }
                 ]
               }
             }

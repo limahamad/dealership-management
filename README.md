@@ -1,5 +1,7 @@
 # Dealership project
 
+See the [AutoCare User Manual](USER_MANUAL.md) for sales, bookings, work orders, billing, and reports.
+
 | Folder | What |
 |---|---|
 | [backend](backend/README.md) | Flask API and MySQL database: customers, inventory, sales, service appointments |

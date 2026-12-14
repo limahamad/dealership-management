@@ -53,13 +53,24 @@ id_array = {'type':'array','items':{'type':'integer','minimum':1},'uniqueItems':
 nonempty_ids = dict(id_array, minItems=1)
 sale = subset('PURCHASE', ['VID','SaleDate','SoldPrice'], ['VID','SaleDate','SoldPrice','Buyers','LicensePlate','State'])
 sale['properties'].update(Buyers=nonempty_ids, LicensePlate={'type':'string','minLength':1,'maxLength':32}, State={'type':'string','minLength':1,'maxLength':80})
-inventory = subset('VEHICLE', list(CATALOG['VEHICLE'].columns), ['Color','Mileage','Interior','TypeID','Cost'])
+inventory = subset('VEHICLE', list(CATALOG['VEHICLE'].columns), ['Color','Mileage','Interior','Cost'])
 inventory['properties']['Cost'] = column_schema('decimal')
+type_details = ['Brand', 'Model', 'ModelYear', 'EngineType', 'TireType']
+inventory['properties']['VehicleType'] = subset('VEHICLE_TYPE', type_details, type_details)
+inventory['oneOf'] = [{'required': ['TypeID']}, {'required': ['VehicleType']}]
 owned = subset('VEHICLE', list(CATALOG['VEHICLE'].columns), ['Color','Mileage','Interior','TypeID','LicensePlate','State','Owners','StartDate'])
 owned['properties'].update(LicensePlate=column_schema('s32'), State=column_schema('s80'), Owners=nonempty_ids, StartDate=column_schema('date'))
 package = subset('SERVICE_PACKAGE', list(CATALOG['SERVICE_PACKAGE'].columns), ['PackageName','ServiceYear'])
 package['properties'].update(Tests={'type':'array','items':subset('CONTAINS',['TestID','IsMandatory'],['TestID','IsMandatory'])}, Replacements={'type':'array','items':subset('REQUIRES',['ReplacementID','LaborHours','LaborRate','IsMandatory'],['ReplacementID','LaborHours','LaborRate','IsMandatory'])})
 package['description'] = 'At least one Tests or Replacements entry is required.'
+part_fields = ['PartName', 'Quantity', 'UnitPrice', 'PriceCharged']
+replacement_bundle = subset('PART_REPLACEMENT', list(CATALOG['PART_REPLACEMENT'].columns),
+                            ['ReplacementName', 'LaborTime', 'LaborRate', 'Parts', 'CompatibleTypeIDs'])
+replacement_bundle['properties'].update(
+    Parts={'type': 'array', 'minItems': 1, 'items': subset('PART', part_fields, part_fields)},
+    CompatibleTypeIDs=nonempty_ids,
+)
+replacement_bundle['description'] = 'The selected vehicle types must fit all parts in the replacement job.'
 booking = subset('SERVICE_APPOINTMENT', ['CustomerID','VID','SlotID','PackageID','BookingDate'], ['CustomerID','VID','SlotID','PackageID'])
 booking['properties'].update(AdditionalTests=id_array,AdditionalReplacements=id_array)
 
@@ -69,6 +80,7 @@ workflows = {
     'sales.create_sale': sale,
     'ownership.transfer': shape({'VID':column_schema('id'),'Owners':nonempty_ids,'StartDate':column_schema('date')},['VID','Owners','StartDate']),
     'packages.create': package,
+    'replacements.create_replacement': {'oneOf': [{'$ref': '#/components/schemas/PART_REPLACEMENT'}, replacement_bundle]},
     'appointments.book': booking,
     'appointments.update': subset('SERVICE_APPOINTMENT',['CustomerID','VID','SlotID','PackageID','BookingDate']),
     'appointments.check_in': subset('SERVICE_APPOINTMENT',['DropOffTime']),

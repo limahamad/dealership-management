@@ -21,11 +21,11 @@ def pool():
 
 
 @contextmanager
-def transaction(write=False):
+def transaction(write=False, *, isolation_level='READ COMMITTED'):
     connection = pool().get_connection()
     cursor = None
     try:
-        connection.start_transaction(isolation_level='READ COMMITTED')
+        connection.start_transaction(isolation_level=isolation_level)
         cursor = connection.cursor(dictionary=True, buffered=True)
         repo = Repository(cursor)
         yield repo

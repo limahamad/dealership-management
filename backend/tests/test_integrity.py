@@ -35,7 +35,7 @@ def test_ownerless_creation_rolls_back_at_commit(app, sql):
     with app.app_context(), pytest.raises(mysql.connector.Error, match='owner'):
         with transaction(write=True) as repo:
             repo.delete('INVENTORY', {'VID':3})
-            repo.insert('CUSTOMER_OWNED', {'VID':3,'LicensePlate':'ORPHAN','State':'Amman'})
+            repo.insert('CUSTOMER_OWNED', {'VID':3,'LicensePlate':'ORPHAN','State':'NJ'})
     assert sql('SELECT * FROM CUSTOMER_OWNED WHERE VID=3') == []
     assert len(sql('SELECT * FROM INVENTORY WHERE VID=3')) == 1
 

@@ -1,12 +1,16 @@
 import { useState, useMemo } from 'react'
 import { api, qs } from '../api'
 import type { Vehicle, VehicleType } from '../api/types'
+import { useApp } from '../app-context'
+import InventoryCarForm from '../components/InventoryCarForm'
 import { Breadcrumbs, PageHeader, Table, Header, Button, Select, useApi } from '../components/ui'
 import { money } from '../lib/format'
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)].sort()
 
 export default function Inventory() {
+  const { flash } = useApp()
+  const [adding, setAdding] = useState(false)
   const [brand, setBrand] = useState('')
   const [model, setModel] = useState('')
   const [year, setYear] = useState('')
@@ -17,12 +21,24 @@ export default function Inventory() {
   const brands = uniq(t.map((x) => x.Brand))
   const models = useMemo(() => uniq((types.data ?? []).filter((x) => !brand || x.Brand === brand).map((x) => x.Model)), [types.data, brand])
   const years = uniq(t.map((x) => x.ModelYear))
+  const clearFilters = () => { setBrand(''); setModel(''); setYear('') }
+
+  function onCreated(vid: number) {
+    setAdding(false)
+    types.reload()
+    if (brand || model || year) clearFilters()
+    else list.reload()
+    flash({ header: `Vehicle #${vid} added to inventory.` })
+  }
 
   return (
     <>
       <Breadcrumbs items={[{ text: 'Dashboard', href: '/' }, { text: 'Inventory' }]} />
       <PageHeader title="Inventory" description="Cars on the lot that are for sale. Choose “Sell” on a row to start a sale."
-        actions={<Button variant="primary" href="/sales/new">New sale</Button>} />
+        actions={<>
+          <Button href="/sales/new">New sale</Button>
+          <Button variant="primary" icon="add" onClick={() => setAdding(true)}>Add car</Button>
+        </>} />
       <Table
         header={<Header counter={list.data?.length}>On the lot</Header>}
         filter={
@@ -30,7 +46,7 @@ export default function Inventory() {
             <Select className="w-40" value={brand} onChange={(v) => { setBrand(v); setModel('') }} placeholder="Any brand" options={brands.map((b) => ({ value: b, label: b }))} />
             <Select className="w-40" value={model} onChange={setModel} placeholder="Any model" options={models.map((m) => ({ value: m, label: m }))} />
             <Select className="w-32" value={year} onChange={setYear} placeholder="Any year" options={years.map((y) => ({ value: y, label: String(y) }))} />
-            {(brand || model || year) && <Button variant="link" onClick={() => { setBrand(''); setModel(''); setYear('') }}>Clear</Button>}
+            {(brand || model || year) && <Button variant="link" onClick={clearFilters}>Clear</Button>}
           </div>
         }
         loading={list.loading}
@@ -48,6 +64,7 @@ export default function Inventory() {
           { id: 'act', header: '', cell: (v) => <Button href={`/sales/new?vid=${v.VID}`}>Sell</Button> },
         ]}
       />
+      {adding && <InventoryCarForm types={t} onDismiss={() => setAdding(false)} onCreated={onCreated} />}
     </>
   )
 }

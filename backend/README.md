@@ -47,7 +47,7 @@ For network deployment, use a production WSGI server and TLS. A browser frontend
 | DB_HOST / DB_PORT | 127.0.0.1 / 3306 | MySQL address |
 | DB_NAME / DB_USER / DB_PASSWORD | dealership / dealership_app / empty | Set credentials in `.env` |
 | DB_POOL_SIZE | 5 | Per-process connection pool |
-| BUSINESS_TIMEZONE | Asia/Amman | Local scheduling dates and timestamps |
+| BUSINESS_TIMEZONE | America/New_York | Local scheduling dates and timestamps |
 | SLOT_CAPACITY | 0 | 0 = unlimited; positive value = active bookings per slot |
 | BOOKING_REQUIRES_OWNER | false | Require the booking customer to be a current owner |
 | ALLOW_HISTORICAL_BOOKINGS | false | Permit new bookings in past slots for controlled imports |

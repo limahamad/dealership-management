@@ -7,6 +7,7 @@ import type {
   PerformedTest, Replacement, ServiceBill, ServicePackage, Source, Status, Test, Vehicle, VehicleType, WorkOrder,
 } from './types'
 import { hoursBetween, todayISO } from '../lib/format'
+import { salesTrend } from '../lib/sales-trend'
 
 // ---------- rows as the backend sends them ----------
 interface VehicleRow { VID: ID; Mileage: number; Color: string; Interior: string; TypeID: ID }
@@ -241,6 +242,7 @@ const routes: [string, string, Handler][] = [
   ['GET', '/vehicles/:vid', ({ vid }) => vehicle(+vid)],
   ['GET', '/inventory', async (_, q) => [...(await vehicles()).values()].filter((v) => v.Category === 'Inventory'
     && (!q.get('brand') || v.Brand === q.get('brand')) && (!q.get('model') || v.Model === q.get('model')) && (!q.get('year') || v.ModelYear === +q.get('year')!))],
+  ['POST', '/inventory', (_, __, b) => write('POST', '/vehicles/inventory', b)],
   ['POST', '/vehicles/owned', (_, __, b) => write('POST', '/vehicles/customer-owned', {
     TypeID: +b.TypeID, Color: b.Color, Interior: b.Interior, Mileage: +b.Mileage, LicensePlate: b.LicensePlate, State: b.State,
     Owners: [b.CustomerID], StartDate: todayISO(),
@@ -257,9 +259,12 @@ const routes: [string, string, Handler][] = [
   })],
 
   ['GET', '/packages', () => packagesWithItems()],
+  ['POST', '/packages', (_, __, b) => write('POST', '/packages', b)],
   ['GET', '/packages/suggest', (_, q) => suggestPackage(+q.get('vid')!, q.get('date') ?? todayISO())],
   ['GET', '/tests', () => list('/tests')],
+  ['POST', '/tests', (_, __, b) => write('POST', '/tests', b)],
   ['GET', '/replacements', (_, q) => replacements(q.get('type') ? +q.get('type')! : undefined)],
+  ['POST', '/replacements', (_, __, b) => write('POST', '/replacements', b)],
   ['GET', '/parts', async () => {
     const [parts, types, usedIn] = await Promise.all([list<Part>('/parts'), list<VehicleType>('/vehicle-types'), table<{ PartID: ID; TypeID: ID }>('USED_IN')])
     return parts.map((p) => ({ ...p, Fits: types.filter((t) => usedIn.some((u) => u.PartID === p.PartID && u.TypeID === t.TypeID)) }))
@@ -301,12 +306,16 @@ const routes: [string, string, Handler][] = [
   ['DELETE', '/appointments/:id/:kind/:task', ({ id, kind, task }) => write('DELETE', `/services/${id}/${kind}/${task}`)],
 
   ['GET', '/reports/sales', async (_, q) => {
-    const rows = (await sales()).filter((s) => s.SaleDate >= (q.get('start') || '0000') && s.SaleDate <= (q.get('end') || '9999'))
-    return [...Map.groupBy(rows, (s) => s.vehicle.TypeID).values()].map((g) => {
+    const start = q.get('start')
+    const end = q.get('end')
+    const rows = (await sales()).filter((s) => s.SaleDate >= (start || '0000') && s.SaleDate <= (end || '9999'))
+    const byType = [...Map.groupBy(rows, (s) => s.vehicle.TypeID).values()].map((g) => {
       const { TypeID, Brand, Model, ModelYear } = g[0].vehicle
       const Profit = round2(sum(g.map((s) => s.Profit)))
       return { TypeID, Brand, Model, ModelYear, CarsSold: g.length, Revenue: round2(sum(g.map((s) => s.SoldPrice))), Profit, AvgProfit: round2(Profit / g.length) }
     }).sort((a, b) => b.Profit - a.Profit)
+    if (q.get('include') !== 'trend') return byType
+    return { rows: byType, trend: salesTrend(rows, start || rows.at(-1)?.SaleDate || todayISO(), end || rows[0]?.SaleDate || todayISO()) }
   }],
   ['GET', '/reports/customers', async () => {
     const [customers, spending, bought, visits] = await Promise.all([

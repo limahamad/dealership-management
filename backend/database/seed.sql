@@ -1,8 +1,8 @@
 START TRANSACTION;
 INSERT INTO CUSTOMER (CustomerID,FirstName,LastName,Address,Phone,Email) VALUES
-(1,'Lina','Haddad','Amman, Jordan','+962790001001','lina@example.com'),
-(2,'Omar','Nasser','Irbid, Jordan','+962790001002','omar@example.com'),
-(3,'Sara','Khalil','Zarqa, Jordan','+962790001003','sara@example.com');
+(1,'Emma','Bennett','101 Demo Lane, Newark, NJ 07102','973-555-0101','emma.bennett@example.com'),
+(2,'James','Wilson','202 Demo Lane, Jersey City, NJ 07302','201-555-0102','james.wilson@example.com'),
+(3,'Olivia','Parker','303 Demo Lane, Trenton, NJ 08608','609-555-0103','olivia.parker@example.com');
 INSERT INTO VEHICLE_TYPE (TypeID,Brand,Model,ModelYear,TireType,EngineType) VALUES
 (1,'Toyota','Corolla',2024,'205/55 R16','Hybrid'),
 (2,'Hyundai','Tucson',2023,'235/55 R19','Petrol');
@@ -10,7 +10,7 @@ INSERT INTO VEHICLE (VID,Color,Mileage,Interior,TypeID) VALUES
 (1,'White',12000,'Cloth',1),(2,'Blue',22000,'Leather',2),
 (3,'Silver',3000,'Cloth',1),(4,'Black',55000,'Leather',2);
 INSERT INTO INVENTORY (VID,Cost) VALUES (3,18000.00),(4,15000.00);
-INSERT INTO CUSTOMER_OWNED (VID,LicensePlate,State) VALUES (1,'10-10001','Amman'),(2,'10-10002','Irbid');
+INSERT INTO CUSTOMER_OWNED (VID,LicensePlate,State) VALUES (1,'D01-MDL','NJ'),(2,'D02-MDL','NJ');
 INSERT INTO OWNS (VID,CustomerID,StartDate) VALUES (1,1,'2025-01-10'),(1,2,'2025-01-10'),(2,3,'2025-02-15');
 INSERT INTO PURCHASE (VID,PurchaseID,SaleDate,SoldPrice,DealerCost) VALUES (1,1,'2025-01-10',22000.00,18000.00),(2,1,'2025-02-15',26000.00,23000.00);
 INSERT INTO MAKES (CustomerID,VID,PurchaseID) VALUES (1,1,1),(2,1,1),(3,2,1);

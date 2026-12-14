@@ -260,15 +260,28 @@ export interface ServiceBill {
   Total: number
 }
 
-export interface SalesReportRow {
+export interface SalesTotals {
+  CarsSold: number
+  Revenue: number
+  Profit: number
+}
+
+export interface SalesReportRow extends SalesTotals {
   TypeID: ID
   Brand: string
   Model: string
   ModelYear: number
-  CarsSold: number
-  Revenue: number
-  Profit: number
   AvgProfit: number
+}
+
+export interface SalesTrend {
+  interval: string
+  points: (SalesTotals & { Label: string })[]
+}
+
+export interface SalesReportData {
+  rows: SalesReportRow[]
+  trend: SalesTrend
 }
 
 export interface CustomerReportRow extends Customer {
