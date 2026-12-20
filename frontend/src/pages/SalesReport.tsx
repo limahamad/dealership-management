@@ -75,7 +75,7 @@ export default function SalesReport() {
           { id: 'avg', header: 'Avg. profit / car', align: 'right', cell: (r) => money(r.AvgProfit), sortValue: (r) => r.AvgProfit },
           { id: 'bar', header: 'Share of profit', cell: (r) => (
             <div className="flex items-center gap-2">
-              <div className="h-2.5 w-40 rounded-pill bg-paper-3"><div className="h-2.5 rounded-pill bg-brand" style={{ width: `${(r.Profit / max) * 100}%` }} /></div>
+              <div className="h-2.5 w-40 rounded-pill bg-paper-3"><div className="h-2.5 rounded-pill bg-brand" style={{ width: `${Math.max(0, r.Profit / max) * 100}%` }} /></div>
               <span className="num text-sm text-muted">{tot.p ? Math.round((r.Profit / tot.p) * 100) : 0}%</span>
             </div>
           ) },
